@@ -108,7 +108,7 @@ ClientBean is free and open source. If it found you a client, a small coffee kee
 
 ## People
 
-<a href="https://github.com/ClientBean/clientbean/graphs/contributors"><img src="https://contrib.rocks/image?repo=ClientBean/clientbean" alt="Contributors"></a>
+<a href="https://github.com/haaardikkk"><img src="https://github.com/haaardikkk.png?size=96" width="64" height="64" alt="haaardikkk"></a> <a href="https://github.com/tushargirdhar505"><img src="https://github.com/tushargirdhar505.png?size=96" width="64" height="64" alt="tushargirdhar505"></a>
 
 [@haaardikkk](https://github.com/haaardikkk) · [@tushargirdhar505](https://github.com/tushargirdhar505) · and maybe you next
 
