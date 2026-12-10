@@ -1,0 +1,21 @@
+name: "🌱 Suggest a lead source"
+description: A website or service ClientBean should look in
+labels: [enhancement, lead source]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which website or service?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What kind of clients are there?
+    validations:
+      required: true
+  - type: dropdown
+    id: api
+    attributes:
+      label: Does it have an official API?
+      options: [Yes and it is free, Yes and it costs money, No, Not sure]

@@ -1,50 +1,75 @@
-# ClientBean
+<div align="center">
 
-![ClientBean: plant one line, grow clients](.github/assets/banner.png)
+<a href="https://clientbean.github.io/"><img src=".github/assets/hero.gif" width="860" alt="ClientBean finding clients from the terminal"></a>
 
-[![npm](https://img.shields.io/npm/v/clientbean?color=f2b21b&label=npm)](https://www.npmjs.com/package/clientbean) [![licence](https://img.shields.io/badge/licence-MIT-10231c)](LICENSE) [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-f2b21b?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/haaardikkk)
+<h1>ClientBean</h1>
 
 **Plant one line. Grow clients.**
 
-Find clients for anything you sell. Say who you want, and ClientBean finds the businesses, reads their
-websites, looks up the owner and their email, and drafts the first message.
+Say who you want. ClientBean finds the businesses, reads their websites,<br>
+looks up the owner and their email, and drafts the first message.
+
+[![npm](https://img.shields.io/npm/v/clientbean?style=for-the-badge&color=f2b21b&labelColor=10231c)](https://www.npmjs.com/package/clientbean)
+[![Tests](https://img.shields.io/github/actions/workflow/status/ClientBean/clientbean/tests.yml?style=for-the-badge&label=tests&labelColor=10231c)](https://github.com/ClientBean/clientbean/actions/workflows/tests.yml)
+[![Stars](https://img.shields.io/github/stars/ClientBean/clientbean?style=for-the-badge&color=f2b21b&labelColor=10231c)](https://github.com/ClientBean/clientbean/stargazers)
+[![Licence](https://img.shields.io/badge/licence-MIT-6fd39d?style=for-the-badge&labelColor=10231c)](LICENSE)
+
+[**Website**](https://clientbean.github.io/) · [**Install**](#install) · [**Report a bug**](https://github.com/ClientBean/clientbean/issues/new?template=bug.yml) · [**Suggest an idea**](https://github.com/ClientBean/clientbean/issues/new?template=idea.yml) · [**Contribute**](CONTRIBUTING.md)
+
+<a href="https://buymeacoffee.com/haaardikkk"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="42" alt="Buy me a coffee"></a>
+
+</div>
 
 ## Install
-
-Needs Node.js 18+ and Python 3.11+ (or [uv](https://docs.astral.sh/uv/)).
 
 ```
 npx clientbean
 ```
 
-Or install it once, then type `clientbean` whenever you want it:
+That is all. It opens a menu and walks you through the rest. You need [Node.js 18+](https://nodejs.org)
+and Python 3.11+ (or [uv](https://docs.astral.sh/uv/)).
+
+Want to keep it? Run `npm install -g clientbean`, then type `clientbean` or just `bean` any time.
+
+## From one bean to a full basket
+
+| 🌱 Plant a line | 🌿 Let it grow | 🫘 Pick your clients |
+|---|---|---|
+| Type who you want. Any trade, any place, any need. | Four agents plan the search, find businesses, read their sites and score each one. | Every lead comes with contact details and a first email. Nothing is sent until you press send. |
+
+<div align="center">
+<img src=".github/assets/dashboard-tour.gif" width="860" alt="A tour of the ClientBean dashboard">
+<p><sub>The dashboard, with made-up example leads.</sub></p>
+</div>
+
+## Try these
 
 ```
-npm install -g clientbean
-clientbean
+clientbean hunt "dental clinics in Pune that need a website"
+clientbean hunt "bakeries in Lyon" --sell "oven repair" --limit 100
+clientbean hunt "trucking companies in Texas" --247
 ```
 
-To run it straight from this folder, before it is published to npm: `node bin/clientbean.js`
-
-## Use
+<details>
+<summary><b>All commands</b></summary>
 
 | Command | What it does |
 |---|---|
 | `clientbean` | Open the app |
 | `clientbean test` | Try it for free, step by step |
 | `clientbean open` | Open the dashboard in your browser |
-| `clientbean hunt "dental clinics in Pune that need a website"` | Find clients from the terminal |
+| `clientbean hunt "<who to find>"` | Find clients from the terminal |
 | `clientbean leads --csv leads.csv` | Export your leads |
 | `clientbean providers` | Connect AI, web search, Facebook ads and Hunter |
-| `clientbean cloud deploy` | Run 24/7 on your own Linux server, over SSH |
+| `clientbean cloud deploy` | Run 24/7 on your own Linux server |
 | `clientbean autostart on` | Start with this computer |
 | `clientbean doctor` | Check that everything works |
 
-`bean` is a shorter name for the same command.
+</details>
 
 ## Where leads come from
 
-| Source | Key |
+| Source | Key needed |
 |---|---|
 | OpenStreetMap businesses | none |
 | People asking for help now: Freelancer, Bluesky, Hacker News | none |
@@ -53,25 +78,41 @@ To run it straight from this folder, before it is published to npm: `node bin/cl
 | Businesses running Facebook and Instagram ads | SearchApi (every country) or Meta Ad Library (EU and UK) |
 | Owner names and emails | Hunter |
 
-Everything connected is used automatically in every hunt. Hunter spends a credit only on leads that
-score well, and Facebook ads are limited to 8 searches per hunt.
+It works with no keys at all. Each one you connect makes hunts better. For the AI, use
+Gemini, Groq, OpenAI, Claude and others, or run it free on your own computer with Ollama.
 
-## Your data
+<div align="center">
+<img src=".github/assets/lead.png" width="860" alt="One lead, with the owner, contact details and a reason to write">
+</div>
 
-Keys, leads and logs live in `~/.clientbean`. Nothing is sent to anyone without you pressing send.
-The app listens on `127.0.0.1` only.
+## Your data stays yours
 
-## Develop
+Keys, leads and logs live in `~/.clientbean` on your computer. The app only listens on your own machine,
+and no email goes out without you pressing send. More in [SECURITY.md](SECURITY.md).
 
-```
-pip install -r requirements.txt -r requirements-dev.txt
-python -m pytest
-npm --prefix frontend install
-npm run build                # builds the dashboard into dashboard/
-node bin/clientbean.js
-```
+## Help it grow
 
-`app/` is the engine and API, `frontend/` the dashboard source, `cli/` and `bin/` the command,
-`website/` the public site.
+- 🐛 **Something broke?** [Report a bug](https://github.com/ClientBean/clientbean/issues/new?template=bug.yml)
+- 💡 **Have an idea?** [Suggest it](https://github.com/ClientBean/clientbean/issues/new?template=idea.yml)
+- 💬 **Have a question?** [Ask in Discussions](https://github.com/ClientBean/clientbean/discussions)
+- 🛠️ **Want to code?** Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick a [good first issue](https://github.com/ClientBean/clientbean/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- ⭐ **Short on time?** A star helps other people find it
 
-[Buy me a coffee](https://buymeacoffee.com/haaardikkk). Developed by one developer. MIT licence.
+## Support it
+
+ClientBean is free and open source. If it found you a client, a small coffee keeps it growing.
+
+<div align="center">
+<a href="https://buymeacoffee.com/haaardikkk"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="48" alt="Buy me a coffee"></a>
+</div>
+
+## People
+
+<a href="https://github.com/ClientBean/clientbean/graphs/contributors"><img src="https://contrib.rocks/image?repo=ClientBean/clientbean" alt="Contributors"></a>
+
+[@haaardikkk](https://github.com/haaardikkk) · [@tushargirdhar505](https://github.com/tushargirdhar505) · and maybe you next
+
+<div align="center">
+<a href="https://clientbean.github.io/"><img src=".github/assets/sunrise.gif" width="860" alt="ClientBean"></a>
+<p><sub>MIT licence. Made to be shared.</sub></p>
+</div>

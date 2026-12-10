@@ -1,5 +1,7 @@
 # Security
 
+**Found a problem?** Please [report it privately](https://github.com/ClientBean/clientbean/security/advisories/new), not in a public issue.
+
 ## 1. Network & Service Isolation
 
 - One process serves the dashboard and the API on `127.0.0.1:4747`. It refuses other hostnames, which blocks DNS rebinding.

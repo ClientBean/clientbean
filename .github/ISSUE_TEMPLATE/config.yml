@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/ClientBean/clientbean/discussions
+    about: Not sure, or just want to talk? Start here.
+  - name: Report a security problem
+    url: https://github.com/ClientBean/clientbean/security/advisories/new
+    about: Please report these privately.
+  - name: Buy me a coffee
+    url: https://buymeacoffee.com/haaardikkk
+    about: Like ClientBean? This keeps it growing.
