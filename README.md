@@ -108,9 +108,9 @@ ClientBean is free and open source. If it found you a client, a small coffee kee
 
 ## People
 
-<a href="https://github.com/haaardikkk"><img src="https://github.com/haaardikkk.png?size=96" width="64" height="64" alt="haaardikkk"></a> <a href="https://github.com/tushargirdhar505"><img src="https://github.com/tushargirdhar505.png?size=96" width="64" height="64" alt="tushargirdhar505"></a>
+<a href="https://github.com/haaardikkk"><img src="https://github.com/haaardikkk.png?size=96" width="64" height="64" alt="haaardikkk"></a> <a href="https://github.com/tushargirdhar505"><img src="https://github.com/tushargirdhar505.png?size=96" width="64" height="64" alt="tushargirdhar505"></a> <a href="https://github.com/claude"><img src="https://github.com/claude.png?size=96" width="64" height="64" alt="claude"></a>
 
-[@haaardikkk](https://github.com/haaardikkk) · [@tushargirdhar505](https://github.com/tushargirdhar505) · and maybe you next
+[@haaardikkk](https://github.com/haaardikkk) · [@tushargirdhar505](https://github.com/tushargirdhar505) · [@claude](https://github.com/claude) · and maybe you next
 
 <div align="center">
 <a href="https://clientbean.github.io/"><img src=".github/assets/sunrise.gif" width="860" alt="ClientBean"></a>
