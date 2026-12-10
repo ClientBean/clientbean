@@ -1,0 +1,4 @@
+# Only needed if you point DATABASE_URL at PostgreSQL instead of the built-in SQLite.
+-r requirements.txt
+alembic>=1.14.0
+psycopg[binary]>=3.2.0

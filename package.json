@@ -1,0 +1,18 @@
+{
+  "name": "clientbean",
+  "version": "3.1.0",
+  "description": "Plant one line. Grow clients. Find clients for anything you sell, from your terminal. An AI team that hunts for businesses and live requests, scores them and drafts the first email.",
+  "type": "module",
+  "bin": { "clientbean": "bin/clientbean.js", "bean": "bin/clientbean.js" },
+  "files": ["bin", "cli", "app/**/*.py", "app/**/*.json", "dashboard", "requirements.txt", "!**/.bugagent"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "npm --prefix frontend run build",
+    "prepack": "node cli/check-package.js"
+  },
+  "keywords": ["lead-generation", "clientbean", "prospecting", "clients", "sales", "ai", "cli"],
+  "license": "MIT",
+  "homepage": "https://clientbean.github.io/",
+  "repository": "github:ClientBean/clientbean",
+  "funding": "https://buymeacoffee.com/haaardikkk"
+}

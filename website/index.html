@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClientBean: plant one line, grow clients</title>
+  <meta name="description" content="ClientBean finds businesses that need what you sell, their owner and their email. Install with one command.">
+  <meta name="theme-color" content="#10231c">
+  <meta property="og:title" content="ClientBean: plant one line, grow clients">
+  <meta property="og:description" content="Finds businesses that need what you sell, their owner and their email. Install with one command.">
+  <meta property="og:image" content="https://clientbean.github.io/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bean" viewBox="0 0 40 40"><g transform="rotate(-38 20 20)"><ellipse cx="20" cy="20" rx="11.5" ry="17" fill="var(--bean, #f2b21b)"/><path d="M20 4c-5.5 6 5.5 10 0 16s-4.500 10 0 16" fill="none" stroke="var(--crease, #10231c)" stroke-width="3" stroke-linecap="round"/></g></symbol></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="top">
+    <svg class="contours" id="contours" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <header class="wrap">
+      <a class="brand" href="#"><img src="favicon.svg" alt="" width="30" height="30">ClientBean</a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#sources">Where it looks</a>
+        <a href="#always">24/7</a>
+        <a class="coffee" href="https://buymeacoffee.com/haaardikkk" target="_blank" rel="noopener" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg><span>Buy me a coffee</span></a>
+        <a href="#install" class="nav-install">Install</a>
+      </nav>
+    </header>
+
+    <main id="main" class="wrap hero">
+      <div class="pitch">
+        <h1>Plant one line. Grow <em>clients.</em></h1>
+        <p>ClientBean finds clients for anything you sell. Say who you want, and it brings you the business, the owner, the email and the reason to write.</p>
+        <div class="command">
+          <code><span aria-hidden="true">$</span> <b id="typed">npx clientbean</b></code>
+          <button type="button" data-copy="npx clientbean">Copy</button>
+        </div>
+        <small>Paste it in your terminal. After that, just type <b>clientbean</b>. <a href="#install">Need Node.js first?</a></small>
+      </div>
+      <div class="stage">
+      <div class="term" role="img" aria-label="Example: ClientBean is asked for bakeries in Lisbon that need packaging. It searches the web, the map and Facebook ads, then lists three matching bakeries with their owners.">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <pre id="term" aria-hidden="true"></pre>
+      </div>
+        <svg class="vine" id="vine" data-vine="11" aria-hidden="true"></svg>
+      </div>
+    </main>
+  </div>
+
+  <div class="taglines" aria-hidden="true"><div><span>Plant one line. Grow clients.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>Fresh clients, picked daily.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>We spill the beans on who needs you.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>Less bean counting. More clients.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>Plant one line. Grow clients.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>Fresh clients, picked daily.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>We spill the beans on who needs you.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg><span>Less bean counting. More clients.</span><svg class="bean" aria-hidden="true"><use href="#bean"/></svg></div></div>
+
+  <section id="how" class="wrap how">
+    <h2>From one bean to a full basket</h2>
+    <ol>
+      <li><svg class="stagepic" viewBox="0 0 120 96" aria-hidden="true"><path class="soil" d="M4 66h112"/><g class="seed"><use href="#bean" x="42" y="62" width="34" height="34" style="--crease:#f1f4ef"/></g></svg><h3>Plant a line</h3><p>Say who you want. Any trade, any place, any need. “Wedding venues in Goa with weak photos.” “Factories in Texas paying too much for power.”</p></li>
+      <li><svg class="stagepic" viewBox="0 0 120 96" aria-hidden="true"><path class="soil" d="M4 66h112"/><use href="#bean" x="42" y="62" width="34" height="34" style="--crease:#f1f4ef"/><path class="stem" pathLength="1" d="M60 66C58 52 64 44 60 30"/><path class="leaf" style="--x:60px;--y:36px" d="M60 36c0-14 10-20 24-20 0 14-10 20-24 20Z"/><path class="leaf" style="--x:60px;--y:46px" d="M60 46c-12 0-20-6-21-18 13 0 21 6 21 18Z"/></svg><h3>Let it grow</h3><p>Four agents plan the search, find businesses, read their sites and score how well each one fits. You can watch them work.</p></li>
+      <li><svg class="stagepic" viewBox="0 0 120 96" aria-hidden="true"><path class="soil" d="M4 66h112"/><path class="stem" pathLength="1" d="M60 66C54 48 68 40 60 4"/><path class="leaf" style="--x:60px;--y:54px" d="M60 54c-12 0-20-6-21-18 13 0 21 6 21 18Z"/><path class="leaf" style="--x:62px;--y:22px" d="M62 22c0-12 8-18 21-18 0 12-9 18-21 18Z"/><g class="fruit"><use href="#bean" x="64" y="30" width="26" height="26" style="--crease:#f1f4ef"/><use href="#bean" x="32" y="6" width="24" height="24" style="--crease:#f1f4ef"/><use href="#bean" x="80" y="20" width="22" height="22" style="--crease:#f1f4ef"/></g></svg><h3>Pick your clients</h3><p>Every lead comes with contact details and a first email drafted from what they need. Nothing is sent until you press send.</p></li>
+    </ol>
+  </section>
+
+  <section class="lead-band">
+    <div class="wrap lead">
+      <div>
+        <h2>This one is ripe</h2>
+        <p>Not a row in a list. A business, a person, and a reason to call today. ClientBean tells you which ones are ready to pick.</p>
+      </div>
+      <article class="card" aria-label="Example lead">
+        <div class="card-top"><span class="score">87</span><div><h3>Padaria do Cais</h3><small>Bakery, Lisbon</small></div><em>Example</em></div>
+        <dl>
+          <div><dt>Owner</dt><dd>Marta Vieira<br><span>marta@padariadocais.example</span></dd></div>
+          <div><dt>Why it fits</dt><dd>Sells gift boxes online, but ships them in plain brown cartons.</dd></div>
+          <div><dt>Buying signal</dt><dd>Running 6 ads on Facebook and Instagram right now.</dd></div>
+          <div><dt>How to open</dt><dd>Their Christmas box is already being advertised. Ask who makes the packaging.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section id="sources" class="wrap">
+    <h2>Good soil, everywhere</h2>
+    <p class="sub">It looks where you would not think to. Connect what you have. The first two need no key at all.</p>
+    <ul class="sources">
+      <li><h3>Local maps</h3><p>Shops, clinics, hotels and offices, street by street.</p><b>No key</b></li>
+      <li><h3>People asking now</h3><p>Public posts on Freelancer, Bluesky and Hacker News from people who want to hire.</p><b>No key</b></li>
+      <li><h3>Facebook and Instagram ads</h3><p>Businesses already spending money to grow. Often the best clients there are.</p><b>SearchApi or Meta</b></li>
+      <li><h3>The whole web</h3><p>Company sites and directories, with every link in a list followed and checked.</p><b>Tavily, Serper, Brave and more</b></li>
+      <li><h3>Owners and emails</h3><p>The person in charge and their work address, looked up for every good match.</p><b>Hunter</b></li>
+    </ul>
+    <div class="ai"><h3>Bring your own AI</h3><p>Gemini, OpenAI, Claude, Groq, DeepSeek, OpenRouter, Mistral, Grok, Qwen, Kimi, Ollama on your own machine, and 18 more. If one runs out, the next takes over.</p></div>
+  </section>
+
+  <section id="always" class="wrap always">
+    <h2>Leave it growing</h2>
+    <div class="two">
+      <div><h3>On your computer</h3><p>It hunts whenever your computer is on, in the background. Close the window and it carries on.</p><code>clientbean autostart on</code></div>
+      <div class="gold"><h3>In the cloud, 24/7</h3><p>Connect any Linux server you can reach by SSH. It sets itself up there and keeps hunting while you sleep.</p><code>clientbean cloud deploy</code></div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <h2>Plant it on your computer</h2>
+      <div class="tabs" role="tablist" aria-label="Your system">
+        <button role="tab" id="tab-win" aria-selected="true" aria-controls="panel" data-os="win">Windows</button>
+        <button role="tab" id="tab-mac" aria-selected="false" aria-controls="panel" data-os="mac" tabindex="-1">Mac</button>
+        <button role="tab" id="tab-linux" aria-selected="false" aria-controls="panel" data-os="linux" tabindex="-1">Linux</button>
+      </div>
+      <div id="panel" role="tabpanel" aria-labelledby="tab-win">
+        <div class="line"><span>Only if you do not have them: Node.js and Python</span><div class="command"><code id="need">winget install OpenJS.NodeJS.LTS Python.Python.3.12</code><button type="button" data-copy-from="need">Copy</button></div></div>
+        <div class="line"><span>Install ClientBean, in a new terminal window</span><div class="command"><code>npm install -g clientbean</code><button type="button" data-copy="npm install -g clientbean">Copy</button></div></div>
+        <div class="line"><span>Open it, now and every time after</span><div class="command"><code>clientbean</code><button type="button" data-copy="clientbean">Copy</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap faq">
+    <h2>Questions</h2>
+    <details><summary>Does it only find clients for web developers?</summary><p>No. It searches for exactly the words you type: caterers, accountants, machine parts, cleaning, tutoring, anything.</p></details>
+    <details><summary>What does it cost?</summary><p>ClientBean is open source and has no subscription. The AI and search services you connect have their own prices, and several have free plans.</p></details>
+    <details><summary>Will it email people without asking me?</summary><p>Never. It drafts, you read, you press send. There is a daily limit too, so you stay out of spam folders.</p></details>
+    <details><summary>Where is my data?</summary><p>On your computer, or on your own server if you connect one. Your keys stay in a private file there.</p></details>
+    <details><summary>Can I use it without any keys?</summary><p>Yes. Maps and public requests work straight away. Adding an AI and a search key finds far more and judges each one properly.</p></details>
+  </section>
+
+  <section class="wrap support" id="support">
+    <div class="maker">
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>
+      <h2>Developed by one developer.</h2>
+      <p>ClientBean is an independent project with no ads and no investors. If it finds you a client, a small coffee keeps it growing.</p>
+      <a class="coffee" href="https://buymeacoffee.com/haaardikkk" target="_blank" rel="noopener" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg><span>Buy me a coffee</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="foot-say"><b>Plant one line. Grow clients.</b><div class="command"><code><span aria-hidden="true">$</span> npx clientbean</code><button type="button" data-copy="npx clientbean">Copy</button></div></div>
+      <nav aria-label="Footer">
+        <div><h3>ClientBean</h3><a href="#how">How it works</a><a href="#sources">Where it looks</a><a href="#always">24/7</a></div>
+        <div><h3>Get it</h3><a href="#install">Install</a><a href="https://www.npmjs.com/package/clientbean" target="_blank" rel="noopener">npm page</a><a href="https://buymeacoffee.com/haaardikkk" target="_blank" rel="noopener">Buy me a coffee</a></div>
+      </nav>
+    </div>
+    <div class="scene" id="scene" aria-hidden="true"><div class="sun"></div><svg class="vine" data-vine="8"></svg><div class="word"><span style="--i:0">C</span><span style="--i:1">l</span><span style="--i:2">i</span><span style="--i:3">e</span><span style="--i:4">n</span><span style="--i:5">t</span><span style="--i:6">B</span><span style="--i:7">e</span><span style="--i:8">a</span><span style="--i:9">n</span></div></div>
+    <div class="wrap fine"><span>© 2026 ClientBean. Open source, MIT licence.</span><a href="#main">Back to top</a></div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
