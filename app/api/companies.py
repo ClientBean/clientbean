@@ -26,6 +26,7 @@ from app.schemas.company import (
     ProspectListItem,
     ProspectListResponse,
 )
+from app.services import notify, sitecheck
 from app.services.url_security import normalize_domain
 
 router = APIRouter(
@@ -95,6 +96,10 @@ def _apply_company_filters(
         query = query.filter(Company.lead_score >= min_score)
     if max_score is not None:
         query = query.filter(Company.lead_score <= max_score)
+    if has == "disliked":
+        query, has = query.filter(Company.taste == -1), None
+    elif not search:
+        query = query.filter(func.coalesce(Company.taste, 0) != -1)
     if qualification_status:
         query = query.filter(Company.qualification_status == qualification_status)
     if campaign_id is not None:
@@ -285,6 +290,32 @@ def update_company(company_id: int, payload: CompanyUpdate, db: Session = Depend
     db.commit()
     db.refresh(company)
     return company
+
+
+@router.post("/{company_id}/site-check", response_model=CompanyResponse)
+def run_site_check(company_id: int, db: Session = Depends(get_db)):
+    company = db.get(Company, company_id)
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    if not company.website:
+        raise HTTPException(status_code=400, detail="This lead has no website to check")
+    try:
+        company.site_check = sitecheck.check(company.website)
+    except Exception:
+        raise HTTPException(status_code=502, detail="Their website could not be reached")
+    db.commit()
+    db.refresh(company)
+    return company
+
+
+@router.get("/{company_id}/site-check.html")
+def site_check_report(company_id: int, db: Session = Depends(get_db)):
+    company = db.get(Company, company_id)
+    if not company or not company.site_check:
+        raise HTTPException(status_code=404, detail="Check the website first")
+    return Response(sitecheck.report(company.name, company.site_check, notify.defaults(db)), media_type="text/html",
+                    headers={"Content-Disposition": "attachment; filename=website-check.html",
+                             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"})
 
 
 @router.get("/{company_id}", response_model=CompanyDetailResponse)

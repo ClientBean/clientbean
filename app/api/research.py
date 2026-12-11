@@ -7,6 +7,7 @@ from app.models.entities import Company, DiscoveryRun, Lead
 from app.services import discovery, hunter, search
 from app.services.research import clean_emails
 from app.services.url_security import normalize_domain
+from app.services import taste
 from app.services.planner import HuntSpec
 
 router = APIRouter(prefix="/research", tags=["Research"], dependencies=[Depends(get_current_actor)])
@@ -24,6 +25,7 @@ def research_company(company_id: int, db: Session = Depends(get_db)):
     run = db.get(DiscoveryRun, company.discovery_run_id) if company.discovery_run_id else None
     spec = HuntSpec.from_campaign(run) if run else HuntSpec()
     spec.must_have = []
+    spec.taste = taste.learn(db)
     cand = {
         "company_name": company.name, "website": company.website, "discovered_url": company.website,
         "normalized_domain": company.normalized_domain, "search_snippet": company.business_summary or "",

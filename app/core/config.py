@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-VERSION = "3.1.0"
+VERSION = "3.2.0"
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 # Where user data lives. The `clientbean` command sets CLIENTBEAN_HOME (~/.clientbean) so that

@@ -42,6 +42,16 @@ Want to keep it? Run `npm install -g clientbean`, then type `clientbean` or just
 <p><sub>The dashboard, with made-up example leads.</sub></p>
 </div>
 
+## After the hunt
+
+- **Follow-ups:** reminds you who has not answered, and writes the next email
+- **Replies:** watches your inbox and moves people who answered to Talking
+- **Website check:** scores a lead's website and makes a one-page report to send them
+- **Your taste:** thumbs up or down, and the next hunt ranks better
+- **Email checker:** catches dead addresses before you send
+- **Their language:** writes to a Lisbon bakery in Portuguese, with an English copy for you
+- **Morning message:** your 5 best new leads on Telegram, Discord, Slack or email
+
 ## Try these
 
 ```

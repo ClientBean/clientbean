@@ -4,11 +4,13 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from app.core import env_store
 from app.core.config import get_settings
 from app.core.security import get_current_actor
-from app.services import hunter, llm, search
+from app.core.database import get_db
+from app.services import hunter, inbox, llm, notify, search
 
 router = APIRouter(prefix="/providers", tags=["Providers"], dependencies=[Depends(get_current_actor)])
 
@@ -33,6 +35,15 @@ class EmailSave(BaseModel):
 
 class NotifySave(BaseModel):
     webhook_url: str = Field(default="", max_length=500)
+
+
+class InboxSave(BaseModel):
+    on: bool
+    host: str = Field(default="", max_length=200, pattern=r"^[A-Za-z0-9.-]*$")
+
+
+class TelegramSave(BaseModel):
+    token: str = Field(default="", max_length=120, pattern=r"^(\d+:[A-Za-z0-9_-]+)?$")
 
 
 def _find(kind: str, pid: str) -> dict:
@@ -69,6 +80,8 @@ def _state() -> dict:
                   "from_email": s.smtp_from_email, "from_name": s.smtp_from_name,
                   "has_password": bool(s.smtp_password), "has_resend_key": bool(s.resend_api_key)},
         "webhook_set": bool(env_store.get("NOTIFY_WEBHOOK_URL")),
+        "telegram_set": bool(env_store.get("TELEGRAM_BOT_TOKEN") and env_store.get("TELEGRAM_CHAT_ID")),
+        "inbox": {"on": inbox.enabled(), "host": inbox.host() if s.smtp_host else "", "error": inbox.status["error"]},
     }
 
 
@@ -197,3 +210,40 @@ def save_notify(payload: NotifySave):
         raise HTTPException(status_code=422, detail="The webhook address must start with https://")
     _save({"NOTIFY_WEBHOOK_URL": url})
     return _state()
+
+
+@router.put("/inbox")
+def save_inbox(payload: InboxSave):
+    if not payload.on:
+        _save({"IMAP_ON": None})
+        return _state()
+    if get_settings().email_provider_configured != "smtp":
+        raise HTTPException(status_code=400, detail="Connect Gmail or another SMTP account first, and save it")
+    _save({"IMAP_HOST": payload.host or None})
+    try:
+        inbox.test()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _save({"IMAP_ON": "1"})
+    return _state()
+
+
+@router.put("/telegram")
+def save_telegram(payload: TelegramSave):
+    if not payload.token:
+        _save({"TELEGRAM_BOT_TOKEN": None, "TELEGRAM_CHAT_ID": None})
+        return _state()
+    try:
+        notify.connect_telegram(payload.token)
+        notify.telegram("sendMessage", chat_id=env_store.get("TELEGRAM_CHAT_ID"), text="🌱 ClientBean is connected.")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return _state()
+
+
+@router.post("/morning/test")
+def test_morning(db: Session = Depends(get_db)):
+    sent = notify.morning(db)
+    if not sent:
+        raise HTTPException(status_code=400, detail="Connect Telegram, a webhook or your email first")
+    return {"sent": sent}

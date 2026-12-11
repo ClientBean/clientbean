@@ -6,16 +6,14 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 
-import httpx
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core import env_store
 from app.core.database import SessionLocal
 from app.models.entities import (
     BuyingSignal, Company, CompanyOpportunity, CompanyScore, DemandPost, DiscoveryRun, Lead, ResearchSource, RunEvent,
 )
-from app.services import hunter, llm, planner, search, sources_demand, sources_meta, sources_osm
+from app.services import hunter, llm, notify, planner, search, sources_demand, sources_meta, sources_osm, taste
 from app.services.candidate_filter import filter_and_extract_candidates, is_listicle_or_directory_result, mine_list_page
 from app.services.planner import HuntSpec
 from app.services.research import analyze, analyze_basic, clean_emails, clean_phones, extract_website_bundle, rank_posts
@@ -325,7 +323,7 @@ def qualify(spec: HuntSpec, cand: dict) -> dict:
                                          f"Running {n} ads on Facebook or Instagram right now" if n > 1 else
                                          "Running an ad on Facebook or Instagram right now"}, *result["buying_signals"]]
             result["ability_to_pay_indicators"] = ["Already pays for advertising", *result["ability_to_pay_indicators"]]
-        score = calculate_prospect_score(result, contacts)
+        score = taste.nudge(spec.taste, calculate_prospect_score(result, contacts), result)
         # Without AI, only a clear keyword match is worth saving.
         if result["level"] == "basic" and spec.topics() and score["opportunity_fit"] < 12:
             return {"skip": "not a clear match", "judged": True}
@@ -336,7 +334,7 @@ def qualify(spec: HuntSpec, cand: dict) -> dict:
                 found = hunter.find_people(own, people)
                 people = found["people"] or people
                 contacts["emails"] = _owner_first(people, clean_emails([*emails, *found["emails"], *(p["email"] for p in people if p.get("email"))], own))
-                score = calculate_prospect_score(result, contacts)
+                score = taste.nudge(spec.taste, calculate_prospect_score(result, contacts), result)
             except search.SearchError as exc:
                 hunter_error = str(exc)
         if "email" in must and not contacts["emails"]:
@@ -529,6 +527,7 @@ def process_discovery_run(db: Session, run_id: int) -> dict:
     if not run:
         raise ValueError(f"Hunt {run_id} not found")
     spec = HuntSpec.from_campaign(run)
+    spec.taste = taste.learn(db)
     feed = Feed(db, run_id)
     run.status, run.current_stage, run.progress_percent = "running", "planning", 2
     run.started_at, run.completed_at, run.error_message = utcnow(), None, None
@@ -603,16 +602,10 @@ def process_discovery_run(db: Session, run_id: int) -> dict:
 
 
 def _notify(run: DiscoveryRun, saved: int, posts: int, best: list[str]) -> None:
-    url = env_store.get("NOTIFY_WEBHOOK_URL")
-    if not url.startswith("https://"):
-        return
     text = f"ClientBean found {saved} new clients and {posts} live requests for \"{run.campaign_name}\"."
     if best:
         text += " Best: " + ", ".join(best[:5])
-    try:
-        httpx.post(url, json={"text": text, "content": text}, timeout=10)
-    except httpx.HTTPError as exc:
-        logger.warning("webhook failed: %s", type(exc).__name__)
+    notify.send(text)
 
 
 def _worker(run_id: int) -> None:

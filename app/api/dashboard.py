@@ -125,7 +125,7 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
     top_leads = [{"id": c.id, "name": c.name, "lead_score": c.lead_score, "grade": c.qualification_status,
                   "location": c.location, "industry": c.industry, "fit_reason": c.fit_reason,
                   "contact_email": c.contact_email, "contact_phone": c.contact_phone, "created_at": c.created_at}
-                 for c in db.query(Company).filter(Company.pipeline_stage == "new")
+                 for c in db.query(Company).filter(Company.pipeline_stage == "new", func.coalesce(Company.taste, 0) != -1)
                  .order_by(Company.lead_score.desc(), Company.id.desc()).limit(6)]
 
     return DashboardOverviewResponse(
@@ -173,15 +173,17 @@ def update_platform_settings(
     db: Session = Depends(get_db),
 ):
     row = db.query(AppSetting).filter(AppSetting.key == "platform_defaults").first()
+    # Keep whatever this screen did not mention.
+    merged = PlatformDefaults(**{**((row.value or {}) if row else {}), **payload.model_dump(exclude_unset=True)})
     if row is None:
-        db.add(AppSetting(key="platform_defaults", value=payload.model_dump(), updated_by=actor.username))
+        db.add(AppSetting(key="platform_defaults", value=merged.model_dump(), updated_by=actor.username))
     else:
-        row.value = payload.model_dump()
+        row.value = merged.model_dump()
         row.updated_by = actor.username
     record_audit_log(db, actor=actor.username, action="settings.updated", resource_type="app_settings",
                      resource_id="platform_defaults", ip_address=client_ip(request))
     db.commit()
-    return payload
+    return merged
 
 
 @router.get("/settings/audit-logs", response_model=list[AuditLogResponse])

@@ -10,6 +10,7 @@ class EmailDraftGenerateRequest(BaseModel):
     service_focus: str | None = Field(default=None, max_length=100)
     recipient_email: EmailStr | None = None
     recipient_name: str | None = Field(default=None, max_length=255)
+    language: str | None = Field(default=None, max_length=40)
 
 
 class EmailDraftUpdateRequest(BaseModel):
@@ -47,6 +48,10 @@ class EmailDraftResponse(BaseModel):
     rejected_at: datetime | None = None
     rejection_reason: str | None = None
     sent_at: datetime | None = None
+    kind: str | None = "first"
+    replied_at: datetime | None = None
+    no_followup: bool | None = False
+    translation: str | None = None
 
 
 class OutreachEventResponse(BaseModel):

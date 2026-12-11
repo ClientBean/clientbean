@@ -6,6 +6,7 @@
 
 - One process serves the dashboard and the API on `127.0.0.1:4747`. It refuses other hostnames, which blocks DNS rebinding.
 - In the cloud it also listens on `127.0.0.1` only, and is reached through an SSH tunnel.
+- Reply tracking is off until you turn it on. It opens your inbox read-only and reads only sender, subject and date.
 - Keys are stored in `~/.clientbean/.env`, readable only by you, and are never sent back to the browser.
 
 ## 2. Authentication & Session Management

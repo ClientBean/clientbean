@@ -1,6 +1,6 @@
 {
   "name": "clientbean",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Plant one line. Grow clients. Find clients for anything you sell, from your terminal. An AI team that hunts for businesses and live requests, scores them and drafts the first email.",
   "type": "module",
   "bin": { "clientbean": "bin/clientbean.js", "bean": "bin/clientbean.js" },

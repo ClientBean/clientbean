@@ -144,8 +144,8 @@ input[readonly], textarea[readonly] { background: var(--sunk); }
 .hero input::placeholder { color: #68756d; }
 .hero .btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
 .ideas { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; }
-.ideas button { color: #c6d5cc; font-size: 14px; text-decoration: underline; text-decoration-color: #ffffff3d; text-underline-offset: 4px; padding: 4px 0; }
-.ideas button:hover { color: #fff; text-decoration-color: var(--gold); }
+.ideas button, .ideas a { color: #c6d5cc; font-size: 14px; text-decoration: underline; text-decoration-color: #ffffff3d; text-underline-offset: 4px; padding: 4px 0; }
+.ideas button:hover, .ideas a:hover { color: #fff; text-decoration-color: var(--gold); }
 .nudges { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
 .nudge { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 12px; background: var(--wash); text-decoration: none; }
 .nudge > svg { flex: none; color: var(--gold-ink); }
@@ -367,3 +367,25 @@ select.stage.lost { color: var(--ink2); }
 @keyframes sprout { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
 @keyframes rings { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .empty .mark, .hero .contours path { animation: none; } }
+
+.followups { margin-bottom: 18px; }
+.followups h2 { display: flex; align-items: center; gap: 8px; }
+.followups h2 svg { color: var(--good); }
+.followups .rows li > div { flex-wrap: wrap; }
+.followups .rows .btn svg { color: inherit; }
+.mailcheck { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: -8px; color: var(--ink2); }
+.mailcheck.good { color: var(--good); }
+.mailcheck.bad { color: var(--bad); }
+.translation summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.translation p { white-space: pre-wrap; color: var(--ink2); margin-top: 8px; }
+.thumb.on { color: var(--good); background: var(--good-wash); }
+.thumb.down.on { color: var(--bad); background: var(--bad-wash); }
+.checks { list-style: none; padding: 0; margin-bottom: 12px; }
+.checks li { padding-left: 22px; position: relative; }
+.checks li::before { content: "!"; position: absolute; left: 4px; font-weight: 800; color: var(--gold-ink); }
+.checks li.ok::before { content: "\2713"; left: 0; color: var(--good); }
+.checks li.ok b { font-weight: 500; color: var(--ink2); }
+.checks small { display: block; }
+.form + .form { margin-top: 18px; }
+.checks + .btn + small { display: block; margin-top: 6px; }
+.steps { list-style: decimal; padding-left: 20px; display: grid; gap: 6px; }

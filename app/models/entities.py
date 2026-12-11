@@ -65,6 +65,8 @@ class Company(Base):
     pipeline_stage = Column(String(30), default="new", server_default=text("'new'"), index=True)
     starred = Column(Boolean, default=False, server_default=text("false"))
     notes = Column(Text)
+    taste = Column(Integer)            # 1 = thumbs up, -1 = thumbs down
+    site_check = Column(JSONType)
 
     lead_score = Column(Integer, default=0, server_default=text("0"))
     qualification_status = Column(
@@ -314,6 +316,12 @@ class EmailDraft(Base):
     rejected_at = Column(DateTime)
     rejection_reason = Column(Text)
     sent_at = Column(DateTime)
+    kind = Column(String(20), default="first", server_default=text("'first'"))  # first | followup
+    parent_id = Column(Integer)
+    message_id = Column(String(255))
+    replied_at = Column(DateTime)
+    no_followup = Column(Boolean, default=False, server_default=text("false"))
+    translation = Column(Text)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
 

@@ -50,6 +50,8 @@ class CompanyResponse(BaseModel):
     pipeline_stage: Optional[str] = "new"
     starred: Optional[bool] = False
     notes: Optional[str] = None
+    taste: Optional[int] = None
+    site_check: Optional[dict[str, Any]] = None
 
 
 STAGES = ("new", "contacted", "talking", "won", "lost")
@@ -59,6 +61,7 @@ Stage = Literal["new", "contacted", "talking", "won", "lost"]
 class CompanyUpdate(BaseModel):
     pipeline_stage: Optional[Stage] = None
     starred: Optional[bool] = None
+    taste: Optional[Literal[-1, 0, 1]] = None
     notes: Optional[str] = Field(default=None, max_length=10000)
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     contact_email: Optional[str] = Field(default=None, max_length=255)

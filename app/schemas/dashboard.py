@@ -38,6 +38,14 @@ class PlatformDefaults(BaseModel):
     sender_business: str = Field(default="", max_length=160)
     sender_offer: str = Field(default="", max_length=600)
     daily_send_cap: int = Field(default=25, ge=1, le=500)
+    email_language: str = Field(default="", max_length=40)   # empty = the language the business uses
+    followups_on: bool = True
+    followup_days: int = Field(default=4, ge=1, le=30)
+    followup_max: int = Field(default=2, ge=1, le=5)
+    digest_on: bool = False
+    digest_hour: int = Field(default=8, ge=0, le=23)
+    digest_offset: int = Field(default=0, ge=-840, le=840)   # minutes ahead of UTC
+    digest_email: bool = False
 
 
 class AuditLogResponse(BaseModel):

@@ -186,6 +186,62 @@ function closing() {
   }, { threshold: [0, 0.41] }).observe(scene);
 }
 
+// A hunt visitors can try. Every business here is invented.
+const HUNTS = [
+  { q: "bakeries in Lisbon that need packaging", found: ["Found 112 bakeries on the map", "Found 23 running Facebook ads"], leads: [
+    [87, "Padaria do Cais", "Marta Vieira, owner", "Sells gift boxes online, but ships them in plain cartons.", "Hi Marta, your Christmas box looks great in the ad, so I was surprised it ships in a plain carton. I make printed boxes in small runs. Shall I send you a sample?"],
+    [81, "Forno da Graça", "Rui Matos, founder", "Opening a second shop this spring.", "Hi Rui, I saw a second Forno da Graça is on the way. Would it help to have one box design that fits both shops from day one?"],
+    [74, "Doce Alvorada", "Tomas Leal, manager", "Hampers on sale with no custom packaging.", "Hi Tomas, your hampers are on sale already. I can have branded sleeves ready in ten days. Want to see a mock-up?"]] },
+  { q: "dental clinics in Pune that need a website", found: ["Found 381 clinics on the map", "Found 46 with no website"], leads: [
+    [91, "Smile Lane Dental", "Dr. Asha Rao, owner", "212 reviews, and no website at all.", "Hi Dr. Rao, 212 people reviewed Smile Lane, but there is no site to book from. Shall I show you a one-page version?"],
+    [84, "Bright Molar Clinic", "Dr. Nikhil Deo, partner", "The site does not work on phones.", "Hi Dr. Deo, I opened your site on my phone and the booking button is off the screen. It is a quick fix. Want a screenshot?"],
+    [72, "Deccan Tooth Care", "Front desk", "Bookings by phone only.", "Hello, I noticed bookings at Deccan Tooth Care are by phone. Would online booking for evenings be useful to you?"]] },
+  { q: "wedding venues in Goa with weak photos", found: ["Found 64 venues on the web", "Found 9 running Instagram ads"], leads: [
+    [88, "Villa Maré Goa", "Dev Kamat, director", "Only four phone photos in the gallery.", "Hi Dev, Villa Maré deserves more than four photos. I shoot venues in Goa every December. Could I show you two examples?"],
+    [79, "Coconut Grove Estate", "Lina Dias, owner", "A new venue, opening this season.", "Hi Lina, congratulations on the opening. Do you have photos ready for the first couples asking?"],
+    [66, "The Old Salt House", "Bookings team", "Pictures are from 2017.", "Hello, the pictures on your site are from 2017. Would a half-day shoot before the season help?"]] },
+];
+const demoTerm = document.getElementById("demo-term");
+const demoLeads = document.getElementById("demo-leads");
+let demoTurn = 0;
+async function hunt(h, quick) {
+  const mine = ++demoTurn;
+  const pause = async (ms) => { if (!still && !quick) await wait(ms); return mine === demoTurn; };
+  demoTerm.textContent = "$ ";
+  demoLeads.replaceChildren();
+  for (const ch of `clientbean hunt "${h.q}"`) { demoTerm.textContent += ch; if (!(await pause(16))) return; }
+  for (const line of ["", "strategist  Planning the search", `scout       ${h.found[0]}`, `scout       ${h.found[1]}`, "analyst     Reading websites…", `✓ ${h.leads.length} good matches`]) {
+    demoTerm.textContent += `\n${line}`;
+    if (!(await pause(line ? 420 : 80))) return;
+  }
+  for (const [score, name, who, why, mail] of h.leads) {
+    const d = document.createElement("details");
+    d.className = "demo-lead";
+    d.innerHTML = '<summary><b class="score"></b><span><strong></strong><small></small><em></em></span><i>Read the email</i></summary><p></p>';
+    d.querySelector(".score").textContent = score;
+    d.querySelector("strong").textContent = name;
+    d.querySelector("small").textContent = who;
+    d.querySelector("em").textContent = why;
+    d.querySelector("p").textContent = mail;
+    demoLeads.append(d);
+    if (!still && !quick) d.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,.7,.2,1)" });
+    if (!(await pause(180))) return;
+  }
+}
+const picks = document.getElementById("picks");
+HUNTS.forEach((h, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = h.q;
+  b.setAttribute("aria-pressed", i === 0);
+  b.addEventListener("click", () => {
+    for (const x of picks.children) x.setAttribute("aria-pressed", x === b);
+    hunt(h);
+  });
+  picks.append(b);
+});
+hunt(HUNTS[0], true);
+
 if (still) play();
 else {
   document.getElementById("vine").classList.add("seedling");

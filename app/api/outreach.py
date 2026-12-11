@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -23,10 +24,12 @@ from app.schemas.outreach import (
     SuppressionCreateRequest,
     SuppressionResponse,
 )
+from app.services import emailcheck, followups, inbox
 from app.services.llm import LLMError
 from app.services.outreach import (
     approve_email_draft,
     generate_email_draft,
+    mark_contacted,
     reject_email_draft,
     send_approved_draft,
 )
@@ -57,6 +60,10 @@ def _draft_to_response(draft: EmailDraft, company_name: str | None = None) -> Em
         rejected_at=draft.rejected_at,
         rejection_reason=draft.rejection_reason,
         sent_at=draft.sent_at,
+        kind=draft.kind,
+        replied_at=draft.replied_at,
+        no_followup=draft.no_followup,
+        translation=draft.translation,
     )
 
 
@@ -75,6 +82,7 @@ def create_ai_draft(
             service_focus=payload.service_focus,
             recipient_email=payload.recipient_email,
             recipient_name=payload.recipient_name,
+            language=payload.language,
         )
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
@@ -263,6 +271,72 @@ def send_draft(
     db.commit()
     company = db.query(Company).filter(Company.id == draft.company_id).first() if draft.company_id else None
     return _draft_to_response(draft, company.name if company else None)
+
+
+def _named(db: Session, draft: EmailDraft) -> EmailDraftResponse:
+    db.commit()
+    db.refresh(draft)
+    company = db.get(Company, draft.company_id) if draft.company_id else None
+    return _draft_to_response(draft, company.name if company else None)
+
+
+def _get(db: Session, draft_id: int) -> EmailDraft:
+    draft = db.get(EmailDraft, draft_id)
+    if not draft:
+        raise HTTPException(status_code=404, detail="Email draft not found")
+    return draft
+
+
+@router.get("/check-email")
+def check_email(email: str):
+    """Can this address receive email at all?"""
+    return emailcheck.check(email[:320])
+
+
+@router.get("/followups")
+def list_followups(db: Session = Depends(get_db)):
+    return followups.due(db)
+
+
+@router.post("/drafts/{draft_id}/followup", response_model=EmailDraftResponse, status_code=201)
+def write_followup(draft_id: int, db: Session = Depends(get_db)):
+    _get(db, draft_id)
+    try:
+        return _named(db, followups.write(db, draft_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except LLMError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@router.post("/drafts/{draft_id}/no-followup", response_model=EmailDraftResponse)
+def stop_followups(draft_id: int, db: Session = Depends(get_db)):
+    draft = _get(db, draft_id)
+    draft.no_followup = True
+    return _named(db, draft)
+
+
+@router.post("/drafts/{draft_id}/mark-sent", response_model=EmailDraftResponse)
+def mark_sent(draft_id: int, db: Session = Depends(get_db)):
+    """The user sent it from their own email app."""
+    draft = _get(db, draft_id)
+    if draft.status not in ("draft", "approved"):
+        raise HTTPException(status_code=400, detail="This email was already sent or discarded")
+    draft.status, draft.sent_at = "sent", datetime.now(timezone.utc)
+    mark_contacted(db, draft)
+    db.add(OutreachEvent(lead_id=draft.lead_id, company_id=draft.company_id, email_draft_id=draft.id,
+                         recipient_email=draft.recipient_email, event_type="email_sent", provider="own_app"))
+    return _named(db, draft)
+
+
+@router.post("/drafts/{draft_id}/replied", response_model=EmailDraftResponse)
+def mark_replied(draft_id: int, db: Session = Depends(get_db)):
+    draft = _get(db, draft_id)
+    if draft.status != "sent":
+        raise HTTPException(status_code=400, detail="Only a sent email can have a reply")
+    if not draft.replied_at:
+        inbox.mark_replied(db, draft)
+    return _named(db, draft)
 
 
 @router.get("/events", response_model=list[OutreachEventResponse])

@@ -28,6 +28,7 @@ class HuntSpec:
     modes: list[str] = field(default_factory=lambda: ["businesses", "demand"])
     limit: int = 50
     min_score: int = 50
+    taste: dict | None = None                         # learned from thumbs up and down
 
     @classmethod
     def from_campaign(cls, c) -> "HuntSpec":

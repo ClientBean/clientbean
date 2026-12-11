@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, safeUrl, token, useApi } from "../lib/api";
 import { replace } from "../lib/router";
 import type { Provider, Providers } from "../lib/types";
+import { LANGUAGES } from "./Leads";
 import { Danger, Drawer, Field, Head, Pill, Toggle, useRun } from "../ui";
 
 const TABS = [["ai", "AI"], ["search", "Lead sources"], ["you", "You"], ["email", "Email"], ["alerts", "Alerts"], ["account", "Account"]];
@@ -89,17 +90,22 @@ function Connect({ kind, p, update, close }: { kind: "llm" | "search"; p: Provid
 }
 
 function You() {
-  const { data, setData } = useApi<Record<string, string | number>>("/settings");
+  const { data, setData } = useApi<Record<string, string | number | boolean>>("/settings");
   const { busy, run } = useRun();
   if (!data) return null;
-  const set = (k: string, v: string | number) => setData({ ...data, [k]: v });
+  const set = (k: string, v: string | number | boolean) => setData({ ...data, [k]: v });
   return (
     <form className="panel form" onSubmit={(e) => { e.preventDefault(); run("save", () => api.put("/settings", data), "Saved"); }}>
       <p className="muted">Used to sign the emails it writes for you.</p>
-      <Field label="Your name"><input value={data.sender_name || ""} onChange={(e) => set("sender_name", e.target.value)} /></Field>
-      <Field label="Business name"><input value={data.sender_business || ""} onChange={(e) => set("sender_business", e.target.value)} /></Field>
-      <Field label="What you offer"><textarea rows={3} value={data.sender_offer || ""} onChange={(e) => set("sender_offer", e.target.value)} placeholder="One or two lines on what you do and why people pick you" /></Field>
-      <Field label="Most emails to send in a day" hint="Staying low keeps you out of spam folders."><input type="number" min={1} max={500} value={data.daily_send_cap ?? 20} onChange={(e) => set("daily_send_cap", +e.target.value)} /></Field>
+      <Field label="Your name"><input value={String(data.sender_name || "")} onChange={(e) => set("sender_name", e.target.value)} /></Field>
+      <Field label="Business name"><input value={String(data.sender_business || "")} onChange={(e) => set("sender_business", e.target.value)} /></Field>
+      <Field label="What you offer"><textarea rows={3} value={String(data.sender_offer || "")} onChange={(e) => set("sender_offer", e.target.value)} placeholder="One or two lines on what you do and why people pick you" /></Field>
+      <Field label="Most emails to send in a day" hint="Staying low keeps you out of spam folders."><input type="number" min={1} max={500} value={Number(data.daily_send_cap ?? 25)} onChange={(e) => set("daily_send_cap", +e.target.value)} /></Field>
+      <Field label="Language of your emails"><select value={String(data.email_language || "")} onChange={(e) => set("email_language", e.target.value)}><option value="">Whatever each business speaks</option>{LANGUAGES.map((x) => <option key={x}>{x}</option>)}</select></Field>
+      <Toggle label="Remind me to follow up" hint="When someone has not replied" on={data.followups_on !== false} set={(v) => set("followups_on", v)} />
+      {data.followups_on !== false && <>
+        <Field label="Days to wait"><input type="number" min={1} max={30} value={Number(data.followup_days ?? 4)} onChange={(e) => set("followup_days", +e.target.value)} /></Field>
+        <Field label="Most follow-ups per person"><input type="number" min={1} max={5} value={Number(data.followup_max ?? 2)} onChange={(e) => set("followup_max", +e.target.value)} /></Field></>}
       <button className="btn primary" disabled={Boolean(busy)}>Save</button>
     </form>
   );
@@ -110,7 +116,7 @@ function Email({ p, update }: { p: Providers; update: (p: Providers) => void }) 
   const [f, setF] = useState({ mode: e0.mode, host: e0.host || "", port: e0.port || 587, user: e0.user || "", password: "", from_email: e0.from_email || "", from_name: e0.from_name || "", resend_key: "" });
   const set = (x: Partial<typeof f>) => setF({ ...f, ...x });
   const { busy, run } = useRun();
-  return (
+  return (<>
     <form className="panel form" onSubmit={(e) => { e.preventDefault(); run("save", async () => update(await api.put<Providers>("/providers/email", { ...f, password: f.password || null, resend_key: f.resend_key || null })), "Saved"); }}>
       <p className="muted">Optional. Lets you send emails from here. Each one still waits for you to press send.</p>
       <div className="pills">
@@ -129,18 +135,60 @@ function Email({ p, update }: { p: Providers; update: (p: Providers) => void }) 
       {f.mode === "resend" && <Field label="Resend key" hint={e0.has_resend_key ? "Saved. Leave empty to keep it." : undefined}><input type="password" autoComplete="off" value={f.resend_key} onChange={(e) => set({ resend_key: e.target.value })} /></Field>}
       <button className="btn primary" disabled={Boolean(busy)}>Save</button>
     </form>
-  );
+    {e0.mode === "smtp" && <section className="panel form">
+      <h2>Notice replies</h2>
+      <p className="muted">Checks your inbox every 10 minutes and moves people who answered to Talking. It reads who wrote, the subject and the date. Never the message.</p>
+      <Toggle label={busy === "inbox" ? "Connecting…" : "Watch for replies"} on={p.inbox.on} set={(on) => run("inbox", async () => update(await api.put<Providers>("/providers/inbox", { on })), on ? "Watching for replies" : "Turned off")} />
+      {p.inbox.error && <p className="notice bad">{p.inbox.error}</p>}
+    </section>}
+  </>);
 }
 
 function Alerts({ p, update }: { p: Providers; update: (p: Providers) => void }) {
   const [url, setUrl] = useState("");
   const { run } = useRun();
   const save = (u: string) => run("save", async () => { update(await api.put<Providers>("/providers/notify", { webhook_url: u })); setUrl(""); }, u ? "Saved" : "Turned off");
-  return (
+  return (<>
+    <Morning p={p} />
+    <Telegram p={p} update={update} />
     <form className="panel form" onSubmit={(e) => { e.preventDefault(); save(url); }}>
+      <h2>Discord or Slack</h2>
       <p className="muted">Get a message when a hunt finishes. Paste a Discord or Slack webhook address.</p>
       <Field label="Webhook address" hint={p.webhook_set ? "One is saved." : undefined}><input type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://discord.com/api/webhooks/…" /></Field>
       <div className="row"><button className="btn primary">Save</button>{p.webhook_set && <button type="button" className="btn quiet" onClick={() => save("")}>Turn off</button>}</div>
+    </form>
+  </>);
+}
+
+function Morning({ p }: { p: Providers }) {
+  const { data, setData } = useApi<Record<string, string | number | boolean>>("/settings");
+  const { busy, run } = useRun();
+  if (!data) return null;
+  const save = (x: object) => run("save", async () => setData(await api.put("/settings", { ...x, digest_offset: -new Date().getTimezoneOffset() })));
+  const places = [p.telegram_set && "Telegram", p.webhook_set && "your webhook", data.digest_email && p.email.mode !== "none" && "email"].filter(Boolean);
+  return (
+    <section className="panel form">
+      <h2>Morning message</h2>
+      <p className="muted">Your 5 best new leads, replies and follow-ups, once a day. {places.length ? `Goes to ${places.join(" and ")}.` : "Connect Telegram below to get it on your phone."}</p>
+      <Toggle label="Send it every morning" on={Boolean(data.digest_on)} set={(v) => save({ digest_on: v })} />
+      {data.digest_on && <Field label="At" hint="ClientBean must be running then."><select value={Number(data.digest_hour)} onChange={(e) => save({ digest_hour: +e.target.value })}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{`${h % 12 || 12} ${h < 12 ? "am" : "pm"}`}</option>)}</select></Field>}
+      {p.email.mode !== "none" && <Toggle label="Email it to me too" hint={p.email.from_email} on={Boolean(data.digest_email)} set={(v) => save({ digest_email: v })} />}
+      <button className="btn" disabled={Boolean(busy) || !places.length} onClick={() => run("test", () => api.post("/providers/morning/test"), "Sent")}>Send me one now</button>
+    </section>
+  );
+}
+
+function Telegram({ p, update }: { p: Providers; update: (p: Providers) => void }) {
+  const [key, setKey] = useState("");
+  const { busy, run } = useRun();
+  const save = (t: string) => run("tg", async () => { update(await api.put<Providers>("/providers/telegram", { token: t.trim() })); setKey(""); }, t ? "Connected" : "Disconnected");
+  return (
+    <form className="panel form" onSubmit={(e) => { e.preventDefault(); save(key); }}>
+      <h2>Telegram</h2>
+      {p.telegram_set ? <><p className="notice good"><Check size={15} /> Connected</p><button type="button" className="btn quiet" onClick={() => save("")}>Disconnect</button></> : <>
+        <ol className="muted steps"><li>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noreferrer">BotFather</a> and send <code>/newbot</code>.</li><li>Open your new bot and press Start.</li><li>Paste the token BotFather gave you.</li></ol>
+        <Field label="Bot token"><input type="password" autoComplete="off" required value={key} onChange={(e) => setKey(e.target.value)} /></Field>
+        <button className="btn primary" disabled={Boolean(busy)}>{busy ? "Connecting…" : "Connect"}</button></>}
     </form>
   );
 }

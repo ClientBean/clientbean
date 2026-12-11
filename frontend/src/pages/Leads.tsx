@@ -1,4 +1,4 @@
-import { AtSign, ChevronLeft, ChevronRight, Download, ExternalLink, Globe, Mail, MessageCircle, Phone, RefreshCw, Star, Trash2, UserSearch } from "lucide-react";
+import { AtSign, ChevronLeft, ChevronRight, Download, ExternalLink, Globe, Mail, MessageCircle, Phone, Gauge, RefreshCw, Star, ThumbsDown, ThumbsUp, Trash2, UserSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { ago, api, host, query, safeUrl, useApi } from "../lib/api";
@@ -8,6 +8,7 @@ import type { Hunt, Lead, LeadDetail, Stage } from "../lib/types";
 import { Danger, Drawer, Empty, Head, Link, Pill, Score, useRun, useToast } from "../ui";
 
 const PAGE = 50;
+export const LANGUAGES = ["English", "Arabic", "Bengali", "Chinese", "Dutch", "French", "German", "Hindi", "Indonesian", "Italian", "Japanese", "Korean", "Marathi", "Polish", "Portuguese", "Punjabi", "Russian", "Spanish", "Swedish", "Tamil", "Telugu", "Thai", "Turkish", "Urdu", "Vietnamese"];
 
 export function Leads({ params }: { params: URLSearchParams }) {
   const get = (k: string) => params.get(k) || "";
@@ -39,7 +40,7 @@ export function Leads({ params }: { params: URLSearchParams }) {
         <select aria-label="Stage" value={filters.stage} onChange={(e) => put("stage", e.target.value)}><option value="">Any stage</option>{STAGES.map((s) => <option key={s} value={s}>{STAGE_NAME[s]}</option>)}</select>
         {hunts && hunts.campaigns.length > 1 && <select aria-label="Hunt" value={get("hunt")} onChange={(e) => put("hunt", e.target.value)}><option value="">All hunts</option>{hunts.campaigns.map((h) => <option key={h.id} value={h.id}>{h.campaign_name}</option>)}</select>}
         <Pill on={filters.min_score === "65"} set={() => put("min", filters.min_score === "65" ? "" : "65")}>Strong</Pill>
-        {([["contact", "Contactable"], ["email", "Email"], ["phone", "Phone"], ["no_website", "No website"]] as const).map(([k, n]) => <Pill key={k} on={filters.has === k} set={() => put("has", filters.has === k ? "" : k)}>{n}</Pill>)}
+        {([["contact", "Contactable"], ["email", "Email"], ["phone", "Phone"], ["no_website", "No website"], ["disliked", "Thumbs down"]] as const).map(([k, n]) => <Pill key={k} on={filters.has === k} set={() => put("has", filters.has === k ? "" : k)}>{n}</Pill>)}
         <Pill on={filters.starred} set={() => put("star", filters.starred ? "" : "1")}>Starred</Pill>
       </div>
       <LeadTable filters={filters} openId={open} setOpen={(id) => put("open", id ? String(id) : "")} every={8000} />
@@ -105,6 +106,7 @@ export function LeadDrawer({ id, close, changed }: { id: number; close: () => vo
   const { busy, run } = useRun();
   const say = useToast();
   const [notes, setNotes] = useState<string | null>(null);
+  const [language, setLanguage] = useState("");
   const patch = (b: object) => run("save", async () => { await api.patch(`/companies/${id}`, b); await reload(); changed(); });
   if (!l) return <Drawer close={close} label="Lead">{error ? <p className="notice bad">{error}</p> : <p className="muted">Loading…</p>}</Drawer>;
   const cats = Object.values(l.latest_score?.reasoning || {}).filter(isCat);
@@ -115,9 +117,13 @@ export function LeadDrawer({ id, close, changed }: { id: number; close: () => vo
     <Drawer close={close} label={l.name}>
       <div className="lead-top"><Score value={l.lead_score} /><h2>{l.name}</h2><p className="muted">{[l.industry, l.address || l.location].filter(Boolean).join(" · ")}</p></div>
       <div className="row wrap">
-        <button className="btn primary" disabled={Boolean(busy)} onClick={() => run("draft", async () => { const d = await api.post<{ id: number }>("/outreach/drafts/generate", { company_id: id }); go(`/outreach?id=${d.id}`); })}><Mail size={16} />{busy === "draft" ? "Writing…" : "Write an email"}</button>
+        <button className="btn primary" disabled={Boolean(busy)} onClick={() => run("draft", async () => { const d = await api.post<{ id: number }>("/outreach/drafts/generate", { company_id: id, language: language || undefined }); go(`/outreach?id=${d.id}`); })}><Mail size={16} />{busy === "draft" ? "Writing…" : "Write an email"}</button>
+        <select aria-label="Language of the email" value={language} onChange={(e) => setLanguage(e.target.value)}><option value="">In their language</option>{LANGUAGES.map((x) => <option key={x}>{x}</option>)}</select>
         <select className={`stage ${l.pipeline_stage}`} aria-label="Stage" value={l.pipeline_stage || "new"} onChange={(e) => patch({ pipeline_stage: e.target.value as Stage })}>{STAGES.map((s) => <option key={s} value={s}>{STAGE_NAME[s]}</option>)}</select>
         <button className={`icon star ${l.starred ? "on" : ""}`} aria-label="Star" aria-pressed={Boolean(l.starred)} onClick={() => patch({ starred: !l.starred })}><Star size={17} /></button>
+        <button className={`icon thumb ${l.taste === 1 ? "on" : ""}`} aria-label="More like this" title="More like this" aria-pressed={l.taste === 1} onClick={() => patch({ taste: l.taste === 1 ? 0 : 1 })}><ThumbsUp size={17} /></button>
+        <button className={`icon thumb down ${l.taste === -1 ? "on" : ""}`} aria-label="Not for me" title="Not for me" aria-pressed={l.taste === -1} onClick={() => patch({ taste: l.taste === -1 ? 0 : -1 })}><ThumbsDown size={17} /></button>
+        {safeUrl(l.website) && <button className="btn" disabled={Boolean(busy)} onClick={() => run("site", async () => { await api.post(`/companies/${id}/site-check`); await reload(); })}><Gauge size={15} />{busy === "site" ? "Checking…" : "Check website"}</button>}
         {safeUrl(l.website) && <button className="btn" disabled={Boolean(busy)} onClick={() => run("again", async () => { await api.post(`/research/company/${id}`); await reload(); changed(); }, "Checked again")}><RefreshCw size={15} className={busy === "again" ? "spin" : ""} />Check again</button>}
         {safeUrl(l.website) && <button className="btn" disabled={Boolean(busy)} onClick={() => run("people", async () => {
           const r = await api.post<{ people: number }>(`/research/company/${id}/people`);
@@ -135,6 +141,11 @@ export function LeadDrawer({ id, close, changed }: { id: number; close: () => vo
       {people.length > 0 && <Block title="People"><ul className="people">{people.map((p) => <li key={p.id}><b>{p.full_name}</b> {p.job_title}<span>{p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}{p.phone && <a href={`tel:${p.phone.replace(/[^+\d]/g, "")}`}>{p.phone}</a>}{safeUrl(p.linkedin_url) && <a href={safeUrl(p.linkedin_url)} target="_blank" rel="noreferrer">LinkedIn</a>}</span></li>)}</ul></Block>}
       {l.fit_reason && <Block title="Why this one">{l.fit_reason}</Block>}
       {l.business_summary && l.business_summary !== l.fit_reason && <Block title="What they do">{l.business_summary}</Block>}
+      {l.site_check && <Block title={`Their website: ${l.site_check.score}/100`}>
+        <ul className="checks">{[...l.site_check.checks].sort((a, b) => Number(a.ok) - Number(b.ok)).map((c) => <li key={c.id} className={c.ok ? "ok" : ""}><b>{c.title}</b>{!c.ok && <small>{c.why}</small>}</li>)}</ul>
+        <button className="btn" onClick={() => run("report", () => api.download(`/companies/${id}/site-check.html`, `website-check-${l.name.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}.html`))}><Download size={15} />Save report to send them</button>
+        <small>Emails you write from now on will mention what is worth fixing.</small>
+      </Block>}
       {l.outreach_angle && <Block title="How to open">{l.outreach_angle}</Block>}
       {l.opportunities.length > 0 && <Block title="What they need"><ul>{l.opportunities.map((o) => <li key={o.id}>{o.problem_identified || o.service_type}{o.proposed_solution && o.proposed_solution !== o.problem_identified && <small> You could offer: {o.proposed_solution}</small>}</li>)}</ul></Block>}
       {l.buying_signals.length > 0 && <Block title="Signs they are buying"><ul>{l.buying_signals.map((s) => <li key={s.id}>{s.description}{safeUrl(s.evidence_url) && <> <a href={safeUrl(s.evidence_url)} target="_blank" rel="noreferrer">source</a></>}</li>)}</ul></Block>}

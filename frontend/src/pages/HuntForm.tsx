@@ -25,6 +25,12 @@ const STARTERS: { name: string; offer: string; keywords: string[]; needs: string
   { name: "Packaging", offer: "Custom packaging supply", keywords: ["bakeries", "cosmetics brands", "online stores"], needs: ["branded packaging"] },
   { name: "Recruiting", offer: "Hiring and staffing", keywords: ["IT companies", "hospitals", "logistics companies"], needs: ["hiring now"] },
   { name: "IT support", offer: "Managed IT support", keywords: ["law firms", "accounting firms", "clinics"], needs: ["no IT team"] },
+  { name: "SEO", offer: "Search engine optimisation", keywords: ["dentists", "plumbers", "law firms"], needs: ["few reviews", "slow or outdated website"] },
+  { name: "Video", offer: "Video editing for YouTube and social media", keywords: ["coaches", "podcasts", "real estate agencies"], needs: ["no recent videos"] },
+  { name: "Writing", offer: "Copywriting and blog writing", keywords: ["software companies", "online stores", "clinics"], needs: ["blog not updated"] },
+  { name: "Branding", offer: "Logo and brand design", keywords: ["cafes", "startups", "boutiques"], needs: ["opening a new branch", "dated logo"] },
+  { name: "Translation", offer: "Translation", keywords: ["exporters", "hotels", "manufacturers"], needs: ["website in one language only"] },
+  { name: "Interiors", offer: "Interior design", keywords: ["restaurants", "offices", "hotels"], needs: ["opening a new branch"] },
 ];
 const ZONES: Record<string, string[]> = {
   "North America": ["United States", "Canada", "Mexico"],

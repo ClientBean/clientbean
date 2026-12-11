@@ -7,8 +7,10 @@ export interface Lead {
   lead_score: number; contact_email?: string; contact_phone?: string; emails?: string[]; phones?: string[];
   social_links?: Record<string, string>; fit_reason?: string; business_summary?: string; outreach_angle?: string;
   pipeline_stage?: Stage; starred?: boolean; notes?: string; source?: string; address?: string; created_at?: string;
-  opportunity_services?: string[];
+  opportunity_services?: string[]; taste?: number | null; site_check?: SiteCheck | null;
 }
+export interface SiteCheck { score: number; seconds: number; checked_at: string; checks: { id: string; ok: boolean; title: string; why: string; fix: string }[] }
+export interface FollowUp { draft_id: number; company_id?: number; company_name?: string; recipient_email?: string; subject?: string; sent_at?: string; days: number; number: number }
 export interface LeadDetail extends Lead {
   services_offered: string[]; website_observations: string[]; research_limitations: string[];
   latest_score?: { reasoning: Record<string, unknown> };
@@ -35,13 +37,15 @@ export interface Post {
 export interface Draft {
   id: number; company_id?: number; company_name?: string; recipient_email?: string; recipient_name?: string; subject?: string;
   body?: string; status?: string; created_at?: string; sent_at?: string;
+  kind?: string; replied_at?: string; no_followup?: boolean; translation?: string;
 }
 export interface Provider {
   id: string; name: string; key_url?: string; tag?: string; group?: string; local?: boolean; needs_base_url?: boolean; is_url?: boolean;
   connected: boolean; key_hint?: string; model?: string; base_url?: string; active: boolean; order?: number | null; error?: string | null;
 }
 export interface Providers {
-  llm: Provider[]; search: Provider[]; ai_ready: boolean; search_ready: boolean; webhook_set: boolean;
+  llm: Provider[]; search: Provider[]; ai_ready: boolean; search_ready: boolean; webhook_set: boolean; telegram_set: boolean;
+  inbox: { on: boolean; host?: string; error?: string };
   email: { mode: string; host?: string; port?: number; user?: string; from_email?: string; from_name?: string; has_password: boolean; has_resend_key: boolean };
 }
 export interface Overview {

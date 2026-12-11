@@ -1,9 +1,9 @@
-import { ArrowRight, KeyRound, Search as SearchIcon } from "lucide-react";
+import { ArrowRight, KeyRound, Search as SearchIcon, Sprout } from "lucide-react";
 import { useState } from "react";
 import { Feed } from "../Feed";
 import { api, useApi } from "../lib/api";
 import { go } from "../lib/router";
-import type { Overview, Sys } from "../lib/types";
+import type { FollowUp, Overview, Sys } from "../lib/types";
 import { Contours, Link, Score, useRun } from "../ui";
 
 const IDEAS = [
@@ -17,6 +17,7 @@ export const PREFILL = "clientbean_prefill";
 
 export function Home({ sys }: { sys: Sys | null }) {
   const { data: o } = useApi<Overview>("/dashboard/overview", 6000);
+  const { data: due } = useApi<FollowUp[]>("/outreach/followups", 60000);
   const [text, setText] = useState("");
   const { busy, run } = useRun();
   const start = (t: string) => run("parse", async () => {
@@ -32,8 +33,10 @@ export function Home({ sys }: { sys: Sys | null }) {
           <input aria-label="Describe the clients you want" value={text} onChange={(e) => setText(e.target.value)} placeholder="Restaurants in Lisbon that need better photos" maxLength={1000} />
           <button className="btn primary" disabled={Boolean(busy)}>{busy ? "Reading…" : "Hunt"}<ArrowRight size={17} /></button>
         </form>
-        <div className="ideas">{IDEAS.map((i) => <button key={i} onClick={() => start(i)}>{i}</button>)}</div>
+        <div className="ideas">{IDEAS.map((i) => <button key={i} onClick={() => start(i)}>{i}</button>)}<Link to="/hunts/new">More ready-made hunts</Link></div>
       </section>
+
+      {due && due.length > 0 && <section className="nudges"><Link className="nudge" to="/outreach"><Sprout size={19} /><span><b>{due.length === 1 ? "1 person has not replied yet" : `${due.length} people have not replied yet`}</b><small>A short follow-up often gets the answer. Nothing is sent until you press send.</small></span><ArrowRight size={17} /></Link></section>}
 
       {sys && (!sys.ai_ready || !sys.search_ready) && (
         <section className="nudges">
